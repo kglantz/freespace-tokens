@@ -3,4 +3,10 @@ data_download/
 outputs/
 venv/
 __pycache__/
+.DS_Store
 runs/
+runs_nav/
+runs_place/
+runs_2d/
+runs_2d_v2/
+runs_ladder/
