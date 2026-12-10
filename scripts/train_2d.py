@@ -18,6 +18,7 @@ adapter_epoch<k>/ after each epoch with --epoch-adapters), curves via scripts/pl
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import math
 import sys
@@ -29,6 +30,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from volumetric_reasoning import mindcube2d as MC  # noqa: E402
 from volumetric_reasoning.vica2d import (END, Frames, answer_loss_parts, epoch_steps, example, load_docs, prompt,  # noqa: E402
                                          stratified, unstratified, val_score)
 from volumetric_reasoning.vsibench import MAX_PIXELS, MIN_PIXELS, answer, messages, score_answer  # noqa: E402
@@ -41,30 +43,99 @@ LORA_TARGETS = LORA_TARGETS_MAP["all"]
 
 
 def load_model(name: str, device: str, lora_r: int = 16, lora_alpha: int = 32,
-               lora_dropout: float = 0.05, lora_targets: str = "all"):
+               lora_dropout: float = 0.05, lora_targets: str = "all", full_ft: bool = False,
+               min_pixels: int = MIN_PIXELS, max_pixels: int = MAX_PIXELS, grad_ckpt: bool = True):
     from peft import LoraConfig, get_peft_model
-    from transformers import AutoProcessor, Qwen3VLForConditionalGeneration
-    model = Qwen3VLForConditionalGeneration.from_pretrained(name, dtype=torch.bfloat16).to(device)
-    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
-    model = get_peft_model(model, LoraConfig(r=lora_r, lora_alpha=lora_alpha, lora_dropout=lora_dropout,
-                                             target_modules=LORA_TARGETS_MAP[lora_targets]))
-    processor = AutoProcessor.from_pretrained(name, max_pixels=MAX_PIXELS, min_pixels=MIN_PIXELS)
+    from transformers import AutoModelForImageTextToText, AutoProcessor
+
+    dtype = torch.float32 if full_ft else torch.bfloat16
+    model = AutoModelForImageTextToText.from_pretrained(name, dtype=dtype).to(device)
+    if grad_ckpt:
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    if not full_ft:
+        model = get_peft_model(model, LoraConfig(r=lora_r, lora_alpha=lora_alpha, lora_dropout=lora_dropout,
+                                                 target_modules=LORA_TARGETS_MAP[lora_targets]))
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    assert trainable, "no trainable parameters"
+    assert all(p.dtype == torch.float32 for p in trainable), "trainable weights must be float32 to avoid bf16 underflow"
+    processor = AutoProcessor.from_pretrained(name, max_pixels=max_pixels, min_pixels=min_pixels)
     return model, processor
 
 
-def eval_loss_detail(model, get_example, docs):
+def _amp_context(device: str, full_ft: bool):
+    if full_ft:
+        return torch.amp.autocast(device_type=device, dtype=torch.bfloat16)
+    return contextlib.nullcontext()
+
+
+def collate_left_padded(items: list[tuple[dict, int]], pad_token_id: int):
+    """Left-pad a micro-batch of (inputs, n_answer) so all answer tokens sit at the right end (enabling logits_to_keep)."""
+    max_len = max(inp["input_ids"].shape[1] for inp, _ in items)
+    max_n = max(n for _, n in items)
+    bs = len(items)
+    input_ids = torch.full((bs, max_len), pad_token_id, dtype=torch.long)
+    attn = torch.zeros((bs, max_len), dtype=torch.long)
+    labels = torch.full((bs, max_n), -100, dtype=torch.long)
+    has_mm = "mm_token_type_ids" in items[0][0]
+    mm_types = torch.zeros((bs, max_len), dtype=items[0][0]["mm_token_type_ids"].dtype) if has_mm else None
+    pvs, grids = [], []
+    for i, (inp, n) in enumerate(items):
+        L = inp["input_ids"].shape[1]
+        input_ids[i, max_len - L:] = inp["input_ids"][0]
+        attn[i, max_len - L:] = inp["attention_mask"][0]
+        labels[i, max_n - n:] = inp["input_ids"][0, L - n:L]
+        if has_mm:
+            mm_types[i, max_len - L:] = inp["mm_token_type_ids"][0]
+        if "pixel_values" in inp:
+            pvs.append(inp["pixel_values"])
+            grids.append(inp["image_grid_thw"])
+    batch = {"input_ids": input_ids, "attention_mask": attn}
+    if has_mm:
+        batch["mm_token_type_ids"] = mm_types
+    if pvs:
+        batch["pixel_values"] = torch.cat(pvs, dim=0)
+        batch["image_grid_thw"] = torch.cat(grids, dim=0)
+    return batch, labels, max_n
+
+
+def answer_loss_batch(model, items: list[tuple[dict, int]], pad_token_id: int):
+    """Per-example answer-only CE tensor (B,), plus Python lists of (content_losses, eos_losses)."""
+    import torch.nn.functional as F
+
+    if len(items) == 1:
+        inp, n = items[0]
+        loss, content, eos = answer_loss_parts(model, {k: v.to(model.device) for k, v in inp.items()}, n)
+        return loss.unsqueeze(0), [content], [eos]
+    batch, labels, max_n = collate_left_padded(items, pad_token_id)
+    out = model(**{k: v.to(model.device) for k, v in batch.items()}, logits_to_keep=max_n + 1, use_cache=False)
+    logits = out.logits[:, :-1].float()
+    tgt = labels.to(model.device)
+    per_tok = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), tgt.reshape(-1),
+                              ignore_index=-100, reduction="none").view_as(tgt)
+    mask = tgt != -100
+    per_ex = per_tok.sum(dim=1) / mask.sum(dim=1)
+    eos_vals = per_tok[:, -1].detach().cpu().tolist()
+    c_mask = mask[:, :-1]
+    c_counts = c_mask.sum(dim=1)
+    c_vals = torch.where(c_counts > 0, per_tok[:, :-1].sum(dim=1) / c_counts.clamp_min(1), per_ex).detach().cpu().tolist()
+    return per_ex, c_vals, eos_vals
+
+
+def eval_loss_detail(model, get_example, docs, full_ft: bool = False, micro_batch: int = 1, pad_token_id: int = 0):
     model.eval()
     totals, contents, eoses = [], [], []
     by_task = defaultdict(list)
     with torch.no_grad():
-        for d in docs:
-            inputs, n = get_example(d)
-            loss, content, eos = answer_loss_parts(model, {k: v.to(model.device) for k, v in inputs.items()}, n)
-            v = loss.item()
-            totals.append(v)
-            contents.append(content)
-            eoses.append(eos)
-            by_task[d["question_type"]].append(v)
+        for start in range(0, len(docs), micro_batch):
+            chunk_docs = docs[start:start + micro_batch]
+            items = [get_example(d) for d in chunk_docs]
+            with _amp_context(model.device.type, full_ft):
+                per_ex, c_vals, e_vals = answer_loss_batch(model, items, pad_token_id)
+            for d, v, c, e in zip(chunk_docs, per_ex.detach().cpu().tolist(), c_vals, e_vals):
+                totals.append(v)
+                contents.append(c)
+                eoses.append(e)
+                by_task[d["question_type"]].append(v)
     return {
         "val_loss": float(np.mean(totals)),
         "val_loss_content": float(np.mean(contents)),
@@ -77,30 +148,56 @@ def mean_loss(model, processor, docs, frames, k):
     return eval_loss_detail(model, lambda d: example(processor, d, frames(d["scene_id"], k)), docs)["val_loss"]
 
 
-def score(model, processor, docs, frames, k):
+def score(model, processor, docs, frames, k, full_ft: bool = False):
     model.eval()
     preds, scores = {}, {}
     for d in docs:
-        preds[d["id"]] = answer(model, processor, [messages(prompt(d), frames(d["scene_id"], k))])[0]
+        with _amp_context(model.device.type, full_ft):
+            preds[d["id"]] = answer(model, processor, [messages(prompt(d), frames(d["scene_id"], k))])[0]
         scores[d["id"]] = score_answer(d, preds[d["id"]])
     return val_score(docs, scores), preds
+
+
+def score_mindcube(model, processor, docs, image_store: MC.MindCubeImages, blind: bool,
+                   min_pixels: int, eval_max_pixels: int, max_new_tokens: int, full_ft: bool):
+    model.eval()
+    patch_size = MC._patch_size(processor)
+    preds, scores = {}, {}
+    for d in docs:
+        imgs = [] if blind else image_store.get(d["images"], min_pixels, eval_max_pixels, patch_size)
+        with _amp_context(model.device.type, full_ft):
+            pred = MC.answer(model, processor, d, imgs, min_pixels=min_pixels, max_pixels=eval_max_pixels,
+                             max_new_tokens=max_new_tokens, already_resized=True)
+        preds[d["id"]] = pred
+        scores[d["id"]] = MC.score_answer(d, pred)
+    return MC.val_score(docs, scores), preds
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--dataset", default="vica", choices=["vica", "mindcube"])
+    p.add_argument("--mindcube-dir", type=Path, default=MC.MINDCUBE_DIR)
     p.add_argument("--frames", type=int, default=32, choices=[0, 2, 4, 8, 16, 32], help="frames per question (0 = blind)")
+    p.add_argument("--min-pixels", type=int, default=0, help="override min_pixels (0 = dataset default)")
+    p.add_argument("--max-pixels", type=int, default=0, help="override train max_pixels (0 = dataset default)")
+    p.add_argument("--eval-max-pixels", type=int, default=0, help="override MindCube eval max_pixels (0 = 230400)")
+    p.add_argument("--eval-max-new-tokens", type=int, default=MC.EVAL_MAX_NEW_TOKENS)
     p.add_argument("--train-ids", type=Path, help="JSON list of training question ids (B0)")
     p.add_argument("--train-scene", help="train only on this scene's questions (B1b)")
     p.add_argument("--task", help="train only on this question_type (e.g. room_size_estimation for B1a)")
     p.add_argument("--max-questions", type=int, default=0, help="stratified subset of the training questions (B1b)")
     p.add_argument("--eval-on-train", action="store_true", help="val loss / score on the training questions (B0, B1)")
+    p.add_argument("--eval-only", action="store_true", help="evaluate step-0 val loss & score, then exit")
     p.add_argument("--epochs", type=int, default=2)
     p.add_argument("--grad-accum", type=int, default=8)
+    p.add_argument("--micro-batch", type=int, default=1, help="examples per forward pass (left-padded when > 1)")
+    p.add_argument("--no-grad-ckpt", action="store_true", help="disable gradient checkpointing (faster for short seqs)")
     p.add_argument("--lr", type=float, default=2e-4)
     p.add_argument("--weight-decay", type=float, default=0.0)
     p.add_argument("--warmup", type=float, default=0.03, help="fraction of the optimizer steps (0 = no warmup)")
     p.add_argument("--schedule", default="cosine", choices=["cosine", "constant"])
+    p.add_argument("--full-ft", action="store_true", help="full-parameter SFT (fp32 master weights + bf16 autocast)")
     p.add_argument("--lora-r", type=int, default=16)
     p.add_argument("--lora-alpha", type=int, default=32)
     p.add_argument("--lora-dropout", type=float, default=0.05)
@@ -109,9 +206,11 @@ def main():
     p.add_argument("--val-loss-n", type=int, default=100)
     p.add_argument("--val-sampling", default="unstratified", choices=["unstratified", "stratified", "all"])
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--epoch-adapters", action="store_true", help="also save the LoRA weights after every epoch")
-    p.add_argument("--save-best", action="store_true", help="save adapter_best/ whenever val_loss improves")
+    p.add_argument("--epoch-adapters", action="store_true", help="also save weights after every epoch")
+    p.add_argument("--score-every-epoch", action="store_true", help="also compute greedy val_score after each epoch")
+    p.add_argument("--save-best", action="store_true", help="save adapter_best/ (or model_best/) whenever val_loss improves")
     p.add_argument("--save-every", type=int, default=0, help="also save adapter_step<k>/ every k steps")
+    p.add_argument("--no-save-weights", action="store_true", help="skip saving model/adapter checkpoints")
     p.add_argument("--skip-start-score", action="store_true", help="skip greedy val_score at step 0")
     p.add_argument("--model", default="Qwen/Qwen3-VL-4B-Instruct")
     p.add_argument("--device", default="cuda", choices=["cuda", "mps"])
@@ -120,7 +219,12 @@ def main():
         raise SystemExit("no usable CUDA GPU; refusing to fall back")
     torch.manual_seed(args.seed)
 
-    train = load_docs("train")
+    is_mc = args.dataset == "mindcube"
+    min_pixels = args.min_pixels or (MC.TRAIN_MIN_PIXELS if is_mc else MIN_PIXELS)
+    max_pixels = args.max_pixels or (MC.TRAIN_MAX_PIXELS if is_mc else MAX_PIXELS)
+    eval_max_pixels = args.eval_max_pixels or (MC.EVAL_MAX_PIXELS if is_mc else MAX_PIXELS)
+
+    train = MC.load_docs("train", args.mindcube_dir) if is_mc else load_docs("train")
     if args.train_ids:
         keep = set(json.loads(args.train_ids.read_text()))
         train = [d for d in train if d["id"] in keep]
@@ -132,7 +236,7 @@ def main():
     if args.max_questions:
         train = stratified(train, args.max_questions, args.seed)
     assert train, "no training questions"
-    evals = train if args.eval_on_train else load_docs("val")
+    evals = train if args.eval_on_train else (MC.load_docs("val", args.mindcube_dir) if is_mc else load_docs("val"))
     if args.val_sampling == "all" or args.eval_on_train:
         loss_docs = list(evals) if args.val_sampling == "all" else unstratified(evals, args.val_loss_n, args.seed + 1)
     elif args.val_sampling == "stratified":
@@ -141,9 +245,14 @@ def main():
         loss_docs = unstratified(evals, args.val_loss_n, args.seed + 1)
     steps = epoch_steps(len(train), args.grad_accum, args.epochs, args.seed)
 
-    frames = Frames()
+    frames = None if is_mc else Frames()
+    mc_images = MC.MindCubeImages(args.mindcube_dir) if is_mc else None
     model, processor = load_model(args.model, args.device, lora_r=args.lora_r, lora_alpha=args.lora_alpha,
-                                  lora_dropout=args.lora_dropout, lora_targets=args.lora_targets)
+                                  lora_dropout=args.lora_dropout, lora_targets=args.lora_targets,
+                                  full_ft=args.full_ft, min_pixels=min_pixels, max_pixels=max_pixels,
+                                  grad_ckpt=not args.no_grad_ckpt)
+    patch_size = MC._patch_size(processor)
+    pad_token_id = processor.tokenizer.pad_token_id
     params = [q for q in model.parameters() if q.requires_grad]
     n_params = sum(q.numel() for q in params)
     n_target_tokens = sum(len(processor.tokenizer(d["ground_truth"] + END, add_special_tokens=False)["input_ids"])
@@ -167,14 +276,62 @@ def main():
         log.flush()
         print(json.dumps({k: v for k, v in row.items() if k != "ids"}), flush=True)
 
-    print(f"{len(train)} training questions ({n_target_tokens} target tokens), {len(evals)} eval ({len(loss_docs)} for "
-          f"loss, {args.val_sampling}), {len(steps)} steps, frames {args.frames}, "
-          f"LoRA {args.lora_targets} r={args.lora_r} alpha={args.lora_alpha} drop={args.lora_dropout} "
-          f"({n_params / 1e6:.2f}M params), lr={args.lr} ({args.schedule})", flush=True)
-    ex_cache, scene_img_cache = {}, {}
+    mode_str = "FULL-FT (fp32+bf16 amp)" if args.full_ft else (
+        f"LoRA {args.lora_targets} r={args.lora_r} alpha={args.lora_alpha} drop={args.lora_dropout}"
+    )
+    print(f"[{args.dataset}] {len(train)} training questions ({n_target_tokens} target tokens), {len(evals)} eval "
+          f"({len(loss_docs)} for loss, {args.val_sampling}), {len(steps)} steps (micro_batch={args.micro_batch}, "
+          f"grad_ckpt={not args.no_grad_ckpt}), frames {args.frames}, "
+          f"pixels {min_pixels}..{max_pixels} (eval {eval_max_pixels}), {mode_str} ({n_params / 1e6:.2f}M params), "
+          f"lr={args.lr} ({args.schedule})", flush=True)
+    ex_cache, scene_img_cache, mc_feat_cache = {}, {}, {}
     cache_verified = [False]
 
     def get_example(d):
+        if is_mc:
+            if args.frames > 0 and hasattr(processor, "_process_images"):
+                from transformers.feature_extraction_utils import BatchFeature
+                pvs, grids, reps = [], [], []
+                for rel_p in d["images"]:
+                    if rel_p not in mc_feat_cache:
+                        im = mc_images.get([rel_p], min_pixels, max_pixels, patch_size)[0]
+                        pi, r_list = processor._process_images([im], do_resize=False)
+                        mc_feat_cache[rel_p] = (
+                            torch.as_tensor(pi["pixel_values"]),
+                            torch.as_tensor(pi["image_grid_thw"]),
+                            r_list[0],
+                        )
+                    pv, gr, rep = mc_feat_cache[rel_p]
+                    pvs.append(pv)
+                    grids.append(gr)
+                    reps.append(rep)
+                msgs = [MC.messages(MC.prompt(d), [None] * len(d["images"]), min_pixels, max_pixels)]
+                text = (processor.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)[0]
+                        + d["ground_truth"] + END)
+                t_exp, _ = processor.get_text_with_replacements([text], reps, [], [])
+                text_inp = processor.tokenizer(t_exp, return_tensors="pt")
+                if hasattr(processor, "create_mm_token_type_ids"):
+                    text_inp["mm_token_type_ids"] = torch.tensor(
+                        processor.create_mm_token_type_ids(text_inp["input_ids"].tolist())
+                    )
+                inp = BatchFeature({**text_inp, "pixel_values": torch.cat(pvs, dim=0),
+                                    "image_grid_thw": torch.cat(grids, dim=0)})
+                target = processor.tokenizer(d["ground_truth"] + END, add_special_tokens=False)["input_ids"]
+                assert inp["input_ids"][0, -len(target):].tolist() == target, d["id"]
+                n = len(target)
+            else:
+                imgs = [] if args.frames == 0 else mc_images.get(d["images"], min_pixels, max_pixels, patch_size)
+                inp, n = MC.example(processor, d, imgs, min_pixels=min_pixels, max_pixels=max_pixels, already_resized=True)
+            if not cache_verified[0] and args.frames > 0:
+                from PIL import Image
+                raw_imgs = [Image.open(mc_images.dir / p).convert("RGB") for p in d["images"]]
+                ref_inp, ref_n = MC.example(processor, d, raw_imgs, min_pixels=min_pixels, max_pixels=max_pixels,
+                                            already_resized=False)
+                assert n == ref_n and set(inp.keys()) == set(ref_inp.keys()), (set(inp.keys()), set(ref_inp.keys()))
+                for k in ref_inp:
+                    assert torch.equal(inp[k], ref_inp[k]), f"mindcube image cache mismatch on {k}"
+                cache_verified[0] = True
+            return inp, n
         key = d["id"]
         if key not in ex_cache:
             sc = d["scene_id"]
@@ -184,7 +341,7 @@ def main():
                     from qwen_vl_utils import process_vision_info
                     msgs0 = [messages(prompt(d), frames(sc, args.frames))]
                     imgs, videos, video_kwargs = process_vision_info(
-                        msgs0, return_video_kwargs=True, image_patch_size=16, return_video_metadata=True
+                        msgs0, return_video_kwargs=True, image_patch_size=patch_size, return_video_metadata=True
                     )
                     assert videos is None
                     p_imgs, reps = processor._process_images(imgs, do_resize=False)
@@ -216,24 +373,51 @@ def main():
                 ex_cache[key] = example(processor, d, frames(sc, args.frames))
         return ex_cache[key]
 
+    def run_score():
+        if is_mc:
+            return score_mindcube(model, processor, evals, mc_images, args.frames == 0,
+                                  min_pixels, eval_max_pixels, args.eval_max_new_tokens, args.full_ft)
+        return score(model, processor, evals, frames, args.frames, full_ft=args.full_ft)
+
+    def save_weights(tag: str):
+        if args.no_save_weights:
+            return
+        prefix = "model" if args.full_ft else "adapter"
+        name = prefix if not tag else f"{prefix}_{tag}"
+        model.save_pretrained(args.output / name)
+
     t0 = time.time()
-    score0, preds0 = (None, None) if args.skip_start_score else score(model, processor, evals, frames, args.frames)
-    val0 = eval_loss_detail(model, get_example, loss_docs)
+    score0, preds0 = (None, None) if args.skip_start_score else run_score()
+    val0 = eval_loss_detail(model, get_example, loss_docs, full_ft=args.full_ft,
+                            micro_batch=args.micro_batch, pad_token_id=pad_token_id)
     best_val, best_step = val0["val_loss"], 0
     row0 = {"step": 0, **val0}
     if score0 is not None:
         row0["val_score"] = score0
     write(row0)
+    if args.eval_only:
+        (args.output / "predictions.json").write_text(json.dumps({"start": preds0, "end": preds0}))
+        summary = {"val_score_start": score0, "val_score_end": score0, "best_val_loss": best_val, "best_step": 0,
+                   "n_train": len(train), "n_target_tokens": n_target_tokens, "n_params": n_params,
+                   "n_eval": len(evals), "steps": 0, "frames": args.frames, "min_pixels": min_pixels,
+                   "max_pixels": max_pixels, "eval_max_pixels": eval_max_pixels, "seconds": round(time.time() - t0),
+                   "peak_gpu_gb": round(torch.cuda.max_memory_allocated() / 1e9, 1) if args.device == "cuda" else None,
+                   "args": {k: str(v) for k, v in vars(args).items()}}
+        (args.output / "summary.json").write_text(json.dumps(summary, indent=1))
+        print(json.dumps(summary, indent=1))
+        return
     for s, (epoch, idx) in enumerate(steps, 1):
         model.train()
         losses, contents, eoses = [], [], []
-        for i in idx:
-            inputs, n = get_example(train[i])
-            loss, content, eos = answer_loss_parts(model, {k: v.to(model.device) for k, v in inputs.items()}, n)
-            (loss / len(idx)).backward()
-            losses.append(loss.item())
-            contents.append(content)
-            eoses.append(eos)
+        for start in range(0, len(idx), args.micro_batch):
+            chunk = idx[start:start + args.micro_batch]
+            items = [get_example(train[i]) for i in chunk]
+            with _amp_context(args.device, args.full_ft):
+                per_ex, c_vals, e_vals = answer_loss_batch(model, items, pad_token_id)
+            (per_ex.sum() / len(idx)).backward()
+            losses.extend(per_ex.detach().cpu().tolist())
+            contents.extend(c_vals)
+            eoses.extend(e_vals)
         grad_norm = torch.nn.utils.clip_grad_norm_(params, 1.0).item()
         lr = opt.param_groups[0]["lr"]           # the learning rate of this step
         opt.step()
@@ -247,24 +431,29 @@ def main():
         full_batch_overfit = args.eval_on_train and args.grad_accum >= len(train) and args.lora_dropout == 0.0
         do_val = (s % args.val_every == 0) or (s == len(steps)) or (epoch_end and not full_batch_overfit)
         if do_val:
-            vd = eval_loss_detail(model, get_example, loss_docs)
+            vd = eval_loss_detail(model, get_example, loss_docs, full_ft=args.full_ft,
+                                  micro_batch=args.micro_batch, pad_token_id=pad_token_id)
             row.update(vd)
             if vd["val_loss"] < best_val:
                 best_val, best_step = vd["val_loss"], s
                 if args.save_best:
-                    model.save_pretrained(args.output / "adapter_best")
+                    save_weights("best")
         write(row)
         if args.save_every and s % args.save_every == 0:
-            model.save_pretrained(args.output / f"adapter_step{s}")
+            save_weights(f"step{s}")
         if epoch_end and args.epoch_adapters:
-            model.save_pretrained(args.output / f"adapter_epoch{epoch + 1}")
-    model.save_pretrained(args.output / "adapter")
-    score1, preds1 = score(model, processor, evals, frames, args.frames)
+            save_weights(f"epoch{epoch + 1}")
+        if epoch_end and args.score_every_epoch and s < len(steps):
+            sc_ep, _ = run_score()
+            write({"step": s, "epoch": epoch, "val_score": sc_ep})
+    save_weights("")
+    score1, preds1 = run_score()
     write({"step": len(steps), "val_score": score1})
     (args.output / "predictions.json").write_text(json.dumps({"start": preds0, "end": preds1}))
     summary = {"val_score_start": score0, "val_score_end": score1, "best_val_loss": best_val, "best_step": best_step,
                "n_train": len(train), "n_target_tokens": n_target_tokens, "n_params": n_params,
-               "n_eval": len(evals), "steps": len(steps), "frames": args.frames, "seconds": round(time.time() - t0),
+               "n_eval": len(evals), "steps": len(steps), "frames": args.frames, "min_pixels": min_pixels,
+               "max_pixels": max_pixels, "eval_max_pixels": eval_max_pixels, "seconds": round(time.time() - t0),
                "peak_gpu_gb": round(torch.cuda.max_memory_allocated() / 1e9, 1) if args.device == "cuda" else None,
                "args": {k: str(v) for k, v in vars(args).items()}}
     (args.output / "summary.json").write_text(json.dumps(summary, indent=1))
