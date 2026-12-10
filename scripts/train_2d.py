@@ -31,6 +31,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from volumetric_reasoning import mindcube2d as MC  # noqa: E402
+from volumetric_reasoning import vica3d as V3  # noqa: E402
 from volumetric_reasoning.vica2d import (END, Frames, answer_loss_parts, epoch_steps, example, load_docs, prompt,  # noqa: E402
                                          stratified, unstratified, val_score)
 from volumetric_reasoning.vsibench import MAX_PIXELS, MIN_PIXELS, answer, messages, score_answer  # noqa: E402
@@ -104,7 +105,10 @@ def answer_loss_batch(model, items: list[tuple[dict, int]], pad_token_id: int):
 
     if len(items) == 1:
         inp, n = items[0]
-        loss, content, eos = answer_loss_parts(model, {k: v.to(model.device) for k, v in inp.items()}, n)
+        if "feats" in inp:
+            loss, content, eos = V3.answer_loss_parts_3d(model, inp, n)
+        else:
+            loss, content, eos = answer_loss_parts(model, {k: v.to(model.device) for k, v in inp.items()}, n)
         return loss.unsqueeze(0), [content], [eos]
     batch, labels, max_n = collate_left_padded(items, pad_token_id)
     out = model(**{k: v.to(model.device) for k, v in batch.items()}, logits_to_keep=max_n + 1, use_cache=False)
@@ -176,8 +180,14 @@ def score_mindcube(model, processor, docs, image_store: MC.MindCubeImages, blind
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--output", type=Path, required=True)
-    p.add_argument("--dataset", default="vica", choices=["vica", "mindcube"])
+    p.add_argument("--dataset", default="vica", choices=["vica", "mindcube", "vica3d"])
     p.add_argument("--mindcube-dir", type=Path, default=MC.MINDCUBE_DIR)
+    p.add_argument("--scene-root", type=Path, default=Path("outputs/scenes"))
+    p.add_argument("--feature-file", default=V3.DEFAULT_FEATURE_FILE)
+    p.add_argument("--positions", default="3d", choices=["3d", "sequential"])
+    p.add_argument("--no-deepstack", action="store_true", help="disable DeepStack visual injections in vica3d")
+    p.add_argument("--pre-prompt", default="3d", choices=["3d", "video"])
+    p.add_argument("--shuffle-scenes", action="store_true", help="derange 3D scene->question mapping (control)")
     p.add_argument("--frames", type=int, default=32, choices=[0, 2, 4, 8, 16, 32], help="frames per question (0 = blind)")
     p.add_argument("--min-pixels", type=int, default=0, help="override min_pixels (0 = dataset default)")
     p.add_argument("--max-pixels", type=int, default=0, help="override train max_pixels (0 = dataset default)")
@@ -189,6 +199,7 @@ def main():
     p.add_argument("--max-questions", type=int, default=0, help="stratified subset of the training questions (B1b)")
     p.add_argument("--eval-on-train", action="store_true", help="val loss / score on the training questions (B0, B1)")
     p.add_argument("--eval-only", action="store_true", help="evaluate step-0 val loss & score, then exit")
+    p.add_argument("--load-adapter", type=Path, help="load a saved LoRA adapter directory (e.g. for --eval-only)")
     p.add_argument("--epochs", type=int, default=2)
     p.add_argument("--grad-accum", type=int, default=8)
     p.add_argument("--micro-batch", type=int, default=1, help="examples per forward pass (left-padded when > 1)")
@@ -220,6 +231,9 @@ def main():
     torch.manual_seed(args.seed)
 
     is_mc = args.dataset == "mindcube"
+    is_3d = args.dataset == "vica3d"
+    if is_3d and args.micro_batch != 1:
+        raise SystemExit("vica3d requires --micro-batch 1")
     min_pixels = args.min_pixels or (MC.TRAIN_MIN_PIXELS if is_mc else MIN_PIXELS)
     max_pixels = args.max_pixels or (MC.TRAIN_MAX_PIXELS if is_mc else MAX_PIXELS)
     eval_max_pixels = args.eval_max_pixels or (MC.EVAL_MAX_PIXELS if is_mc else MAX_PIXELS)
@@ -245,19 +259,33 @@ def main():
         loss_docs = unstratified(evals, args.val_loss_n, args.seed + 1)
     steps = epoch_steps(len(train), args.grad_accum, args.epochs, args.seed)
 
-    frames = None if is_mc else Frames()
+    frames = None if (is_mc or is_3d) else Frames()
     mc_images = MC.MindCubeImages(args.mindcube_dir) if is_mc else None
+    store_3d = None
+    if is_3d:
+        shuffle_map = None
+        if args.shuffle_scenes:
+            tr_shuf = V3.shuffled_scene_map([d["scene_id"] for d in train], args.seed)
+            ev_shuf = tr_shuf if args.eval_on_train else V3.shuffled_scene_map([d["scene_id"] for d in evals], args.seed + 100)
+            shuffle_map = {**tr_shuf, **ev_shuf}
+        store_3d = V3.SceneStore(args.scene_root, args.feature_file, use_deepstack=not args.no_deepstack,
+                                 shuffle_map=shuffle_map)
     model, processor = load_model(args.model, args.device, lora_r=args.lora_r, lora_alpha=args.lora_alpha,
                                   lora_dropout=args.lora_dropout, lora_targets=args.lora_targets,
                                   full_ft=args.full_ft, min_pixels=min_pixels, max_pixels=max_pixels,
                                   grad_ckpt=not args.no_grad_ckpt)
+    if args.load_adapter:
+        from peft import PeftModel
+        base = model.unload() if hasattr(model, "unload") else model
+        model = PeftModel.from_pretrained(base, str(args.load_adapter), is_trainable=False).to(args.device)
+        assert args.eval_only, "--load-adapter is currently supported with --eval-only"
     patch_size = MC._patch_size(processor)
     pad_token_id = processor.tokenizer.pad_token_id
     params = [q for q in model.parameters() if q.requires_grad]
     n_params = sum(q.numel() for q in params)
     n_target_tokens = sum(len(processor.tokenizer(d["ground_truth"] + END, add_special_tokens=False)["input_ids"])
                           for d in train)
-    opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=args.weight_decay)
+    opt = None if args.eval_only else torch.optim.AdamW(params, lr=args.lr, weight_decay=args.weight_decay)
     warmup = max(1, round(args.warmup * len(steps))) if args.warmup > 0 else 0
 
     def lr_factor(s: int) -> float:
@@ -267,7 +295,7 @@ def main():
             return 1.0
         return 0.5 * (1 + math.cos(math.pi * (s - warmup) / max(1, len(steps) - warmup)))
 
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_factor)
+    sched = None if args.eval_only else torch.optim.lr_scheduler.LambdaLR(opt, lr_factor)
     args.output.mkdir(parents=True, exist_ok=True)
     log = open(args.output / "log.jsonl", "w")
 
@@ -335,7 +363,12 @@ def main():
         key = d["id"]
         if key not in ex_cache:
             sc = d["scene_id"]
-            if args.frames > 0 and hasattr(processor, "_process_images"):
+            if is_3d:
+                feats, deep, thw = store_3d.get(sc)
+                ex_cache[key] = V3.example_3d(
+                    processor, d, feats, deep, thw if args.positions == "3d" else None, pre_prompt_mode=args.pre_prompt
+                )
+            elif args.frames > 0 and hasattr(processor, "_process_images"):
                 from transformers.feature_extraction_utils import BatchFeature
                 if sc not in scene_img_cache:
                     from qwen_vl_utils import process_vision_info
@@ -377,6 +410,9 @@ def main():
         if is_mc:
             return score_mindcube(model, processor, evals, mc_images, args.frames == 0,
                                   min_pixels, eval_max_pixels, args.eval_max_new_tokens, args.full_ft)
+        if is_3d:
+            return V3.score_3d(model, processor, evals, store_3d, positions_mode=args.positions,
+                               pre_prompt_mode=args.pre_prompt)
         return score(model, processor, evals, frames, args.frames, full_ft=args.full_ft)
 
     def save_weights(tag: str):
@@ -386,10 +422,16 @@ def main():
         name = prefix if not tag else f"{prefix}_{tag}"
         model.save_pretrained(args.output / name)
 
+    def run_val_loss():
+        if is_3d:
+            return V3.eval_loss_detail_3d(model, processor, loss_docs, store_3d,
+                                          positions_mode=args.positions, pre_prompt_mode=args.pre_prompt)
+        return eval_loss_detail(model, get_example, loss_docs, full_ft=args.full_ft,
+                                micro_batch=args.micro_batch, pad_token_id=pad_token_id)
+
     t0 = time.time()
     score0, preds0 = (None, None) if args.skip_start_score else run_score()
-    val0 = eval_loss_detail(model, get_example, loss_docs, full_ft=args.full_ft,
-                            micro_batch=args.micro_batch, pad_token_id=pad_token_id)
+    val0 = run_val_loss()
     best_val, best_step = val0["val_loss"], 0
     row0 = {"step": 0, **val0}
     if score0 is not None:
@@ -431,8 +473,7 @@ def main():
         full_batch_overfit = args.eval_on_train and args.grad_accum >= len(train) and args.lora_dropout == 0.0
         do_val = (s % args.val_every == 0) or (s == len(steps)) or (epoch_end and not full_batch_overfit)
         if do_val:
-            vd = eval_loss_detail(model, get_example, loss_docs, full_ft=args.full_ft,
-                                  micro_batch=args.micro_batch, pad_token_id=pad_token_id)
+            vd = run_val_loss()
             row.update(vd)
             if vd["val_loss"] < best_val:
                 best_val, best_step = vd["val_loss"], s
