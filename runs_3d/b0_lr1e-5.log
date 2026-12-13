@@ -1,0 +1,104 @@
+Loading weights:   0%|          | 0/713 [00:00<?, ?it/s]Loading weights: 100%|██████████| 713/713 [00:00<00:00, 8431.99it/s]
+[vica3d] 1 training questions (4 target tokens), 1 eval (1 for loss, all), 30 steps (micro_batch=1, grad_ckpt=True), frames 32, pixels 262144..2097152 (eval 2097152), LoRA all r=8 alpha=16 drop=0.0 (16.52M params), lr=1e-05 (constant)
+{"step": 0, "val_loss": 0.9659626483917236, "val_loss_content": 1.287949562072754, "val_loss_eos": 1.9073468138230965e-06, "val_loss_by_task": {"object_abs_distance": 0.9659626483917236}, "val_score": {"object_abs_distance": 0.0, "overall": 0.0}}
+{"step": 1, "epoch": 0, "train_loss": 0.9472748637199402, "train_loss_content": 1.2630327939987183, "train_loss_eos": 1.311301275563892e-06, "lr": 1e-05, "grad_norm": 3.8408687114715576, "seconds": 5, "val_loss": 0.9472582340240479, "val_loss_content": 1.2630102634429932, "val_loss_eos": 2.50339189733495e-06, "val_loss_by_task": {"object_abs_distance": 0.9472582340240479}}
+{"step": 2, "epoch": 1, "train_loss": 0.9429214000701904, "train_loss_content": 1.257227897644043, "train_loss_eos": 2.0265558760002023e-06, "lr": 1e-05, "grad_norm": 3.7698051929473877, "seconds": 6, "val_loss": 0.9605538249015808, "val_loss_content": 1.280738115310669, "val_loss_eos": 1.311301275563892e-06, "val_loss_by_task": {"object_abs_distance": 0.9605538249015808}}
+{"step": 3, "epoch": 2, "train_loss": 0.9605655670166016, "train_loss_content": 1.280753493309021, "train_loss_eos": 1.9073468138230965e-06, "lr": 1e-05, "grad_norm": 3.8217031955718994, "seconds": 7, "val_loss": 0.9332687854766846, "val_loss_content": 1.2443580627441406, "val_loss_eos": 1.0728830375228426e-06, "val_loss_by_task": {"object_abs_distance": 0.9332687854766846}}
+{"step": 4, "epoch": 3, "train_loss": 0.9385243654251099, "train_loss_content": 1.2513654232025146, "train_loss_eos": 1.311301275563892e-06, "lr": 1e-05, "grad_norm": 3.81032657623291, "seconds": 7, "val_loss": 0.938769519329071, "val_loss_content": 1.2516920566558838, "val_loss_eos": 2.0265558760002023e-06, "val_loss_by_task": {"object_abs_distance": 0.938769519329071}}
+{"step": 5, "epoch": 4, "train_loss": 0.9164433479309082, "train_loss_content": 1.2219239473342896, "train_loss_eos": 1.6689286894688848e-06, "lr": 1e-05, "grad_norm": 3.747303009033203, "seconds": 8, "val_loss": 0.9167256355285645, "val_loss_content": 1.2223002910614014, "val_loss_eos": 1.9073468138230965e-06, "val_loss_by_task": {"object_abs_distance": 0.9167256355285645}}
+{"step": 6, "epoch": 5, "train_loss": 0.9294826984405518, "train_loss_content": 1.2393096685409546, "train_loss_eos": 2.0265558760002023e-06, "lr": 1e-05, "grad_norm": 3.8223249912261963, "seconds": 9, "val_loss": 0.84006667137146, "val_loss_content": 1.1200883388519287, "val_loss_eos": 1.9073468138230965e-06, "val_loss_by_task": {"object_abs_distance": 0.84006667137146}}
+{"step": 7, "epoch": 6, "train_loss": 0.8932091593742371, "train_loss_content": 1.190945029258728, "train_loss_eos": 1.6689286894688848e-06, "lr": 1e-05, "grad_norm": 3.676226854324341, "seconds": 10, "val_loss": 0.8611621856689453, "val_loss_content": 1.148215651512146, "val_loss_eos": 1.9073468138230965e-06, "val_loss_by_task": {"object_abs_distance": 0.8611621856689453}}
+{"step": 8, "epoch": 7, "train_loss": 0.893196702003479, "train_loss_content": 1.1909284591674805, "train_loss_eos": 1.6689286894688848e-06, "lr": 1e-05, "grad_norm": 3.7611422538757324, "seconds": 11, "val_loss": 0.8830774426460266, "val_loss_content": 1.177436113357544, "val_loss_eos": 1.7881377516459906e-06, "val_loss_by_task": {"object_abs_distance": 0.8830774426460266}}
+{"step": 9, "epoch": 8, "train_loss": 0.8458852171897888, "train_loss_content": 1.1278460025787354, "train_loss_eos": 3.099436753473128e-06, "lr": 1e-05, "grad_norm": 3.52103853225708, "seconds": 11, "val_loss": 0.8263283371925354, "val_loss_content": 1.101770281791687, "val_loss_eos": 2.622600959512056e-06, "val_loss_by_task": {"object_abs_distance": 0.8263283371925354}}
+{"step": 10, "epoch": 9, "train_loss": 0.8569545745849609, "train_loss_content": 1.1426055431365967, "train_loss_eos": 1.9073468138230965e-06, "lr": 1e-05, "grad_norm": 3.548919200897217, "seconds": 12, "val_loss": 0.8208211660385132, "val_loss_content": 1.0944275856018066, "val_loss_eos": 2.0265558760002023e-06, "val_loss_by_task": {"object_abs_distance": 0.8208211660385132}}
+{"step": 11, "epoch": 10, "train_loss": 0.8014611005783081, "train_loss_content": 1.0686140060424805, "train_loss_eos": 2.50339189733495e-06, "lr": 1e-05, "grad_norm": 3.36590576171875, "seconds": 13, "val_loss": 0.7986547946929932, "val_loss_content": 1.0648722648620605, "val_loss_eos": 2.7418097943154862e-06, "val_loss_by_task": {"object_abs_distance": 0.7986547946929932}}
+{"step": 12, "epoch": 11, "train_loss": 0.7988641262054443, "train_loss_content": 1.0651510953903198, "train_loss_eos": 3.3378546504536644e-06, "lr": 1e-05, "grad_norm": 3.2824912071228027, "seconds": 14, "val_loss": 0.7609512209892273, "val_loss_content": 1.0146007537841797, "val_loss_eos": 2.622600959512056e-06, "val_loss_by_task": {"object_abs_distance": 0.7609512209892273}}
+{"step": 13, "epoch": 12, "train_loss": 0.7580796480178833, "train_loss_content": 1.0107715129852295, "train_loss_eos": 4.291525328881107e-06, "lr": 1e-05, "grad_norm": 3.1664633750915527, "seconds": 14, "val_loss": 0.7155206203460693, "val_loss_content": 0.9540266394615173, "val_loss_eos": 2.622600959512056e-06, "val_loss_by_task": {"object_abs_distance": 0.7155206203460693}}
+{"step": 14, "epoch": 13, "train_loss": 0.7322341203689575, "train_loss_content": 0.9763104319572449, "train_loss_eos": 5.364403477869928e-06, "lr": 1e-05, "grad_norm": 3.0177011489868164, "seconds": 15, "val_loss": 0.6996861100196838, "val_loss_content": 0.9329138994216919, "val_loss_eos": 2.9802276912960224e-06, "val_loss_by_task": {"object_abs_distance": 0.6996861100196838}}
+{"step": 15, "epoch": 14, "train_loss": 0.6635261178016663, "train_loss_content": 0.8847004175186157, "train_loss_eos": 3.3378546504536644e-06, "lr": 1e-05, "grad_norm": 2.8120381832122803, "seconds": 16, "val_loss": 0.6518068313598633, "val_loss_content": 0.8690727949142456, "val_loss_eos": 9.059865078597795e-06, "val_loss_by_task": {"object_abs_distance": 0.6518068313598633}}
+{"step": 16, "epoch": 15, "train_loss": 0.656271755695343, "train_loss_content": 0.8750267028808594, "train_loss_eos": 7.033323527139146e-06, "lr": 1e-05, "grad_norm": 2.520371913909912, "seconds": 17, "val_loss": 0.6185445189476013, "val_loss_content": 0.8247249126434326, "val_loss_eos": 3.3378546504536644e-06, "val_loss_by_task": {"object_abs_distance": 0.6185445189476013}}
+{"step": 17, "epoch": 16, "train_loss": 0.6068493723869324, "train_loss_content": 0.8091310262680054, "train_loss_eos": 4.529942543740617e-06, "lr": 1e-05, "grad_norm": 2.44935941696167, "seconds": 18, "val_loss": 0.5971177816390991, "val_loss_content": 0.7961543798446655, "val_loss_eos": 8.22540732769994e-06, "val_loss_by_task": {"object_abs_distance": 0.5971177816390991}}
+{"step": 18, "epoch": 17, "train_loss": 0.6046696305274963, "train_loss_content": 0.8062214851379395, "train_loss_eos": 1.4066597032069694e-05, "lr": 1e-05, "grad_norm": 2.271170139312744, "seconds": 18, "val_loss": 0.5659921765327454, "val_loss_content": 0.7546507716178894, "val_loss_eos": 1.645074735279195e-05, "val_loss_by_task": {"object_abs_distance": 0.5659921765327454}}
+{"step": 19, "epoch": 18, "train_loss": 0.5554991364479065, "train_loss_content": 0.7406628131866455, "train_loss_eos": 8.22540732769994e-06, "lr": 1e-05, "grad_norm": 2.0716936588287354, "seconds": 19, "val_loss": 0.5686578154563904, "val_loss_content": 0.7582065463066101, "val_loss_eos": 1.168244216387393e-05, "val_loss_by_task": {"object_abs_distance": 0.5686578154563904}}
+{"step": 20, "epoch": 19, "train_loss": 0.5155640244483948, "train_loss_content": 0.687412679195404, "train_loss_eos": 1.823885577323381e-05, "lr": 1e-05, "grad_norm": 2.0272276401519775, "seconds": 20, "val_loss": 0.526777982711792, "val_loss_content": 0.7023665308952332, "val_loss_eos": 1.2397689715726301e-05, "val_loss_by_task": {"object_abs_distance": 0.526777982711792}}
+{"step": 21, "epoch": 20, "train_loss": 0.4955214858055115, "train_loss_content": 0.660688042640686, "train_loss_eos": 2.1815061700181104e-05, "lr": 1e-05, "grad_norm": 1.8155418634414673, "seconds": 21, "val_loss": 0.4853037893772125, "val_loss_content": 0.6470624208450317, "val_loss_eos": 2.8013790142722428e-05, "val_loss_by_task": {"object_abs_distance": 0.4853037893772125}}
+{"step": 22, "epoch": 21, "train_loss": 0.4776415526866913, "train_loss_content": 0.6368422508239746, "train_loss_eos": 3.957670196541585e-05, "lr": 1e-05, "grad_norm": 1.6961060762405396, "seconds": 21, "val_loss": 0.4566998779773712, "val_loss_content": 0.608921468257904, "val_loss_eos": 3.516612196108326e-05, "val_loss_by_task": {"object_abs_distance": 0.4566998779773712}}
+{"step": 23, "epoch": 22, "train_loss": 0.45666301250457764, "train_loss_content": 0.6088651418685913, "train_loss_eos": 5.6622808187967166e-05, "lr": 1e-05, "grad_norm": 1.674621343612671, "seconds": 22, "val_loss": 0.4417318105697632, "val_loss_content": 0.5889616012573242, "val_loss_eos": 4.2437604861333966e-05, "val_loss_by_task": {"object_abs_distance": 0.4417318105697632}}
+{"step": 24, "epoch": 23, "train_loss": 0.4633093774318695, "train_loss_content": 0.6177289485931396, "train_loss_eos": 5.07818695041351e-05, "lr": 1e-05, "grad_norm": 1.6125555038452148, "seconds": 23, "val_loss": 0.4185865521430969, "val_loss_content": 0.5581005215644836, "val_loss_eos": 4.470248313737102e-05, "val_loss_by_task": {"object_abs_distance": 0.4185865521430969}}
+{"step": 25, "epoch": 24, "train_loss": 0.4219251871109009, "train_loss_content": 0.5625534653663635, "train_loss_eos": 4.0411134250462055e-05, "lr": 1e-05, "grad_norm": 1.584591269493103, "seconds": 23, "val_loss": 0.3985341191291809, "val_loss_content": 0.5313583612442017, "val_loss_eos": 6.151010165922344e-05, "val_loss_by_task": {"object_abs_distance": 0.3985341191291809}}
+{"step": 26, "epoch": 25, "train_loss": 0.40886199474334717, "train_loss_content": 0.5451325178146362, "train_loss_eos": 5.054346183896996e-05, "lr": 1e-05, "grad_norm": 1.6161515712738037, "seconds": 24, "val_loss": 0.3614904582500458, "val_loss_content": 0.48197469115257263, "val_loss_eos": 3.7788631743751466e-05, "val_loss_by_task": {"object_abs_distance": 0.3614904582500458}}
+{"step": 27, "epoch": 26, "train_loss": 0.4061967134475708, "train_loss_content": 0.5415734648704529, "train_loss_eos": 6.651657167822123e-05, "lr": 1e-05, "grad_norm": 1.7449346780776978, "seconds": 25, "val_loss": 0.37254029512405396, "val_loss_content": 0.4966992735862732, "val_loss_eos": 6.341733387671411e-05, "val_loss_by_task": {"object_abs_distance": 0.37254029512405396}}
+{"step": 28, "epoch": 27, "train_loss": 0.3443340063095093, "train_loss_content": 0.4590849280357361, "train_loss_eos": 8.129743218887597e-05, "lr": 1e-05, "grad_norm": 1.7016656398773193, "seconds": 26, "val_loss": 0.35854828357696533, "val_loss_content": 0.47805458307266235, "val_loss_eos": 2.9444261599564925e-05, "val_loss_by_task": {"object_abs_distance": 0.35854828357696533}}
+{"step": 29, "epoch": 28, "train_loss": 0.342926949262619, "train_loss_content": 0.45721206068992615, "train_loss_eos": 7.164221460698172e-05, "lr": 1e-05, "grad_norm": 1.7635844945907593, "seconds": 27, "val_loss": 0.3559289574623108, "val_loss_content": 0.4745631217956543, "val_loss_eos": 2.6464111215318553e-05, "val_loss_by_task": {"object_abs_distance": 0.3559289574623108}}
+{"step": 30, "epoch": 29, "train_loss": 0.3155548572540283, "train_loss_content": 0.4207310080528259, "train_loss_eos": 2.6464111215318553e-05, "lr": 1e-05, "grad_norm": 1.8697959184646606, "seconds": 27, "val_loss": 0.35328423976898193, "val_loss_content": 0.4710387885570526, "val_loss_eos": 2.062299427052494e-05, "val_loss_by_task": {"object_abs_distance": 0.35328423976898193}}
+{"step": 30, "val_score": {"object_abs_distance": 1.0, "overall": 1.0}}
+{
+ "val_score_start": {
+  "object_abs_distance": 0.0,
+  "overall": 0.0
+ },
+ "val_score_end": {
+  "object_abs_distance": 1.0,
+  "overall": 1.0
+ },
+ "best_val_loss": 0.35328423976898193,
+ "best_step": 30,
+ "n_train": 1,
+ "n_target_tokens": 4,
+ "n_params": 16515072,
+ "n_eval": 1,
+ "steps": 30,
+ "frames": 32,
+ "min_pixels": 262144,
+ "max_pixels": 2097152,
+ "eval_max_pixels": 2097152,
+ "seconds": 28,
+ "peak_gpu_gb": 10.8,
+ "args": {
+  "output": "runs_3d/b0_lr1e-5",
+  "dataset": "vica3d",
+  "mindcube_dir": "/workspace/freespace-tokens/data/mindcube/data",
+  "scene_root": "outputs/scenes",
+  "feature_file": "features_ds_Qwen3-VL-4B-Instruct.npz",
+  "positions": "3d",
+  "no_deepstack": "False",
+  "pre_prompt": "3d",
+  "shuffle_scenes": "False",
+  "frames": "32",
+  "min_pixels": "0",
+  "max_pixels": "0",
+  "eval_max_pixels": "0",
+  "eval_max_new_tokens": "64",
+  "train_ids": "data/qa/b0_ids.json",
+  "train_scene": "None",
+  "task": "None",
+  "max_questions": "0",
+  "eval_on_train": "True",
+  "eval_only": "False",
+  "epochs": "30",
+  "grad_accum": "1",
+  "micro_batch": "1",
+  "no_grad_ckpt": "False",
+  "lr": "1e-05",
+  "weight_decay": "0.0",
+  "warmup": "0.0",
+  "schedule": "constant",
+  "full_ft": "False",
+  "lora_r": "8",
+  "lora_alpha": "16",
+  "lora_dropout": "0.0",
+  "lora_targets": "all",
+  "val_every": "1",
+  "val_loss_n": "100",
+  "val_sampling": "all",
+  "seed": "0",
+  "epoch_adapters": "False",
+  "score_every_epoch": "False",
+  "save_best": "False",
+  "save_every": "0",
+  "no_save_weights": "True",
+  "skip_start_score": "False",
+  "model": "Qwen/Qwen3-VL-4B-Instruct",
+  "device": "cuda"
+ }
+}

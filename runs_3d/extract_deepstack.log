@@ -1,0 +1,31 @@
+Loading weights:   0%|          | 0/713 [00:00<?, ?it/s]Loading weights: 100%|██████████| 713/713 [00:00<00:00, 8095.62it/s]
+[1/29] 07e6f56969: Ns=2397, deep=(3, 2397, 2560) (6.8s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.4877, mean_diff=0.00885
+[2/29] 07ff1c45bb: Ns=5503, deep=(3, 5503, 2560) (11.1s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.8613, mean_diff=0.01018
+[3/29] 1841a0b525: Ns=4705, deep=(3, 4705, 2560) (10.1s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.9512, mean_diff=0.01040
+[4/29] 39e6ee46df: Ns=8319, deep=(3, 8319, 2560) (13.8s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.7446, mean_diff=0.01276
+[5/29] 3e9a598891: Ns=6194, deep=(3, 6194, 2560) (10.6s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.8170, mean_diff=0.01180
+[6/29] 3ff873c77e: Ns=2895, deep=(3, 2895, 2560) (7.1s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.0018, mean_diff=0.01137
+[7/29] 469f112e38: Ns=7173, deep=(3, 7173, 2560) (11.5s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.2112, mean_diff=0.01314
+[8/29] 51dc4178bd: Ns=3789, deep=(3, 3789, 2560) (8.1s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.4717, mean_diff=0.01009
+[9/29] 696317583f: Ns=1400, deep=(3, 1400, 2560) (5.2s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.6219, mean_diff=0.00794
+[10/29] 6ef2ac745a: Ns=5912, deep=(3, 5912, 2560) (9.9s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.3853, mean_diff=0.01279
+[11/29] 81a82c3618: Ns=1389, deep=(3, 1389, 2560) (7.0s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.6781, mean_diff=0.00908
+[12/29] 8a87c2ed7d: Ns=2346, deep=(3, 2346, 2560) (5.9s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.8091, mean_diff=0.00985
+[13/29] aaa9c251de: Ns=3792, deep=(3, 3792, 2560) (11.0s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.9640, mean_diff=0.00995
+[14/29] ad039341f9: Ns=2971, deep=(3, 2971, 2560) (6.7s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.1761, mean_diff=0.01004
+[15/29] b73f5cdc41: Ns=1830, deep=(3, 1830, 2560) (5.4s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.8875, mean_diff=0.00986
+[16/29] b8d441d736: Ns=4451, deep=(3, 4451, 2560) (8.3s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.7355, mean_diff=0.00882
+[17/29] bc400d86e1: Ns=5561, deep=(3, 5561, 2560) (12.0s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.1328, mean_diff=0.01159
+[18/29] c8d099ecd8: Ns=5705, deep=(3, 5705, 2560) (11.8s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.0371, mean_diff=0.01112
+[19/29] d82aaa88dc: Ns=3346, deep=(3, 3346, 2560) (8.4s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.4462, mean_diff=0.00856
+[20/29] d9c781301e: Ns=4209, deep=(3, 4209, 2560) (8.7s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=2.3984, mean_diff=0.01092
+[21/29] de7dc9993f: Ns=4438, deep=(3, 4438, 2560) (7.0s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.1556, mean_diff=0.00935
+[22/29] e3e0617f98: Ns=10196, deep=(3, 10196, 2560) (14.4s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.8186, mean_diff=0.01208
+[23/29] e4e625a3e4: Ns=1982, deep=(3, 1982, 2560) (7.3s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.4543, mean_diff=0.00975
+[24/29] f6659a3107: Ns=6122, deep=(3, 6122, 2560) (9.4s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.8259, mean_diff=0.00909
+[25/29] 1730c7d709: Ns=4490, deep=(3, 4490, 2560) (9.1s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.6367, mean_diff=0.01058
+[26/29] 1b379f1114: Ns=9309, deep=(3, 9309, 2560) (16.2s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.2316, mean_diff=0.01095
+[27/29] 69e5939669: Ns=9595, deep=(3, 9595, 2560) (15.6s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=1.2733, mean_diff=0.01189
+[28/29] d240136ce4: Ns=7151, deep=(3, 7151, 2560) (12.4s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.7722, mean_diff=0.01128
+[29/29] f7da3f0714: Ns=4056, deep=(3, 4056, 2560) (10.0s) | vs features_Qwen3-VL-4B-Instruct.npz: max_diff=0.8609, mean_diff=0.00950
+Done 29 scenes in 280.7s

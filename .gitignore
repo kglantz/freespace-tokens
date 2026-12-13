@@ -3,11 +3,27 @@ data_download/
 outputs/
 venv/
 __pycache__/
+*.pyc
 .DS_Store
+
+# Legacy/unused run directories
 runs/
 runs_nav/
 runs_place/
-runs_2d/
-runs_2d_v2/
-runs_3d/
 runs_ladder/
+
+# Large checkpoints, arrays, archives, and media files
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.npy
+*.zip
+*.tar
+*.tar.gz
+*.mp4
+*.mov
+*.pptx
+runs_2d/a1_single/predictions.jsonl

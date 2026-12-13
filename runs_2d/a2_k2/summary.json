@@ -1,0 +1,19 @@
+{
+ "score": {
+  "obj_appearance_order_accuracy": 0.48705501618122976,
+  "object_abs_distance_MRA:.5:.95:.05": 0.28009592326139093,
+  "object_counting_MRA:.5:.95:.05": 0.16601769911504427,
+  "object_rel_distance_accuracy": 0.3619718309859155,
+  "object_size_estimation_MRA:.5:.95:.05": 0.5218258132214061,
+  "room_size_estimation_MRA:.5:.95:.05": 0.32326388888888885,
+  "route_planning_accuracy": 0.3402061855670103,
+  "object_rel_direction_accuracy": 0.3692442643406926,
+  "overall": 0.3562100776951973
+ },
+ "mode": "frames=2",
+ "n_questions": 5130,
+ "model": "Qwen/Qwen3-VL-4B-Instruct",
+ "model_revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+ "seconds_this_run": 4511,
+ "peak_gpu_gb": 9.1
+}

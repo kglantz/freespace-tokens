@@ -212,4 +212,49 @@ pred = MC.answer(model, proc, d0, imgs0, min_pixels=MC.TRAIN_MIN_PIXELS, max_pix
 assert isinstance(pred, str) and len(pred) > 0, pred
 print(f"6. model checks ({MODEL} on {args.device}): {len(names)} float32 LoRA tensors ({n_layers} layers), "
       f"answer_loss {ours_loss:.4f} == ref {ref_loss:.4f}, grads verified, greedy decode -> {pred!r}")
+
+# 7. Left-padded micro-batch (collate_left_padded) vs micro_batch=1 forward + LoRA gradient parity
+# Pick 4 questions spanning different image counts and different answer lengths
+mb_docs = [
+    next(x for x in train if len(x["images"]) == 2),
+    next(x for x in train if len(x["images"]) == 3),
+    next(x for x in train if len(x["images"]) == 4),
+    train[10],
+]
+mb_items = []
+for d in mb_docs:
+    im = store.get(d["images"], MC.TRAIN_MIN_PIXELS, MC.TRAIN_MAX_PIXELS, 14)
+    mb_items.append(MC.example(proc, d, im, already_resized=True))
+assert len({x[0]["input_ids"].shape[1] for x in mb_items}) >= 2, "need varying seq lengths to test left padding"
+
+with torch.no_grad():
+    for k, p in model.named_parameters():
+        if "lora_B" in k:
+            p.fill_(1e-3)
+
+pad_id = proc.tokenizer.pad_token_id
+model.train()
+model.zero_grad(set_to_none=True)
+single_losses = []
+for it in mb_items:
+    per_ex, _, _ = T.answer_loss_batch(model, [it], pad_id)
+    single_losses.append(per_ex.item())
+    (per_ex.sum() / len(mb_items)).backward()
+g_mb1 = {k: p.grad.detach().float().cpu().clone() for k, p in model.named_parameters() if p.requires_grad}
+
+model.zero_grad(set_to_none=True)
+batched_losses, _, _ = T.answer_loss_batch(model, mb_items, pad_id)
+(batched_losses.sum() / len(mb_items)).backward()
+g_mb4 = {k: p.grad.detach().float().cpu().clone() for k, p in model.named_parameters() if p.requires_grad}
+
+loss_diffs = [abs(a - b) for a, b in zip(single_losses, batched_losses.detach().cpu().tolist())]
+max_l_diff = max(loss_diffs)
+flat1 = torch.cat([g_mb1[k].reshape(-1) for k in sorted(g_mb1)])
+flat4 = torch.cat([g_mb4[k].reshape(-1) for k in sorted(g_mb4)])
+cos_mb = torch.nn.functional.cosine_similarity(flat1.unsqueeze(0), flat4.unsqueeze(0)).item()
+max_g_mb = max((g_mb1[k] - g_mb4[k]).abs().max().item() for k in g_mb1)
+print(f"7. collate_left_padded (mb=4 vs mb=1, grad_ckpt=True): max_loss_diff={max_l_diff:.2e} "
+      f"grad_max_diff={max_g_mb:.2e} grad_cos={cos_mb:.6f}")
+assert max_l_diff < 2e-2, (single_losses, batched_losses.tolist())
+assert cos_mb > 0.999, (cos_mb, max_g_mb)
 print("ALL CHECKS PASSED.")

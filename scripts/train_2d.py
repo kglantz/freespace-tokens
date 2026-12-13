@@ -31,6 +31,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from volumetric_reasoning import mindcube2d as MC  # noqa: E402
+from volumetric_reasoning import vica2d_cached as V2C  # noqa: E402
 from volumetric_reasoning import vica3d as V3  # noqa: E402
 from volumetric_reasoning.vica2d import (END, Frames, answer_loss_parts, epoch_steps, example, load_docs, prompt,  # noqa: E402
                                          stratified, unstratified, val_score)
@@ -106,7 +107,10 @@ def answer_loss_batch(model, items: list[tuple[dict, int]], pad_token_id: int):
     if len(items) == 1:
         inp, n = items[0]
         if "feats" in inp:
-            loss, content, eos = V3.answer_loss_parts_3d(model, inp, n)
+            if "image_grid_thw" in inp:
+                loss, content, eos = V2C.answer_loss_parts_2d_cached(model, inp, n)
+            else:
+                loss, content, eos = V3.answer_loss_parts_3d(model, inp, n)
         else:
             loss, content, eos = answer_loss_parts(model, {k: v.to(model.device) for k, v in inp.items()}, n)
         return loss.unsqueeze(0), [content], [eos]
@@ -180,8 +184,9 @@ def score_mindcube(model, processor, docs, image_store: MC.MindCubeImages, blind
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--output", type=Path, required=True)
-    p.add_argument("--dataset", default="vica", choices=["vica", "mindcube", "vica3d"])
+    p.add_argument("--dataset", default="vica", choices=["vica", "mindcube", "vica3d", "vica2d_cached"])
     p.add_argument("--mindcube-dir", type=Path, default=MC.MINDCUBE_DIR)
+    p.add_argument("--cache-2d-dir", type=Path, default=V2C.DEFAULT_2D_CACHE_DIR)
     p.add_argument("--scene-root", type=Path, default=Path("outputs/scenes"))
     p.add_argument("--feature-file", default=V3.DEFAULT_FEATURE_FILE)
     p.add_argument("--positions", default="3d", choices=["3d", "sequential"])
@@ -223,6 +228,7 @@ def main():
     p.add_argument("--save-every", type=int, default=0, help="also save adapter_step<k>/ every k steps")
     p.add_argument("--no-save-weights", action="store_true", help="skip saving model/adapter checkpoints")
     p.add_argument("--skip-start-score", action="store_true", help="skip greedy val_score at step 0")
+    p.add_argument("--skip-end-score", action="store_true", help="skip greedy val_score at the end of training")
     p.add_argument("--model", default="Qwen/Qwen3-VL-4B-Instruct")
     p.add_argument("--device", default="cuda", choices=["cuda", "mps"])
     args = p.parse_args()
@@ -232,8 +238,11 @@ def main():
 
     is_mc = args.dataset == "mindcube"
     is_3d = args.dataset == "vica3d"
-    if is_3d and args.micro_batch != 1:
-        raise SystemExit("vica3d requires --micro-batch 1")
+    is_2dc = args.dataset == "vica2d_cached"
+    if (is_3d or is_2dc) and args.micro_batch != 1:
+        raise SystemExit(f"{args.dataset} requires --micro-batch 1")
+    if is_2dc and args.frames == 0:
+        raise SystemExit("vica2d_cached requires --frames > 0 (use --dataset vica --frames 0 for blind)")
     min_pixels = args.min_pixels or (MC.TRAIN_MIN_PIXELS if is_mc else MIN_PIXELS)
     max_pixels = args.max_pixels or (MC.TRAIN_MAX_PIXELS if is_mc else MAX_PIXELS)
     eval_max_pixels = args.eval_max_pixels or (MC.EVAL_MAX_PIXELS if is_mc else MAX_PIXELS)
@@ -259,9 +268,10 @@ def main():
         loss_docs = unstratified(evals, args.val_loss_n, args.seed + 1)
     steps = epoch_steps(len(train), args.grad_accum, args.epochs, args.seed)
 
-    frames = None if (is_mc or is_3d) else Frames()
+    frames = None if (is_mc or is_3d or is_2dc) else Frames()
     mc_images = MC.MindCubeImages(args.mindcube_dir) if is_mc else None
     store_3d = None
+    store_2dc = V2C.Scene2DStore(args.cache_2d_dir) if is_2dc else None
     if is_3d:
         shuffle_map = None
         if args.shuffle_scenes:
@@ -368,6 +378,9 @@ def main():
                 ex_cache[key] = V3.example_3d(
                     processor, d, feats, deep, thw if args.positions == "3d" else None, pre_prompt_mode=args.pre_prompt
                 )
+            elif is_2dc:
+                feats, deep, grid_thw = store_2dc.get(sc)
+                ex_cache[key] = V2C.example_2d_cached(processor, d, feats, deep, grid_thw)
             elif args.frames > 0 and hasattr(processor, "_process_images"):
                 from transformers.feature_extraction_utils import BatchFeature
                 if sc not in scene_img_cache:
@@ -413,6 +426,8 @@ def main():
         if is_3d:
             return V3.score_3d(model, processor, evals, store_3d, positions_mode=args.positions,
                                pre_prompt_mode=args.pre_prompt)
+        if is_2dc:
+            return V2C.score_2d_cached(model, processor, evals, store_2dc)
         return score(model, processor, evals, frames, args.frames, full_ft=args.full_ft)
 
     def save_weights(tag: str):
@@ -426,6 +441,8 @@ def main():
         if is_3d:
             return V3.eval_loss_detail_3d(model, processor, loss_docs, store_3d,
                                           positions_mode=args.positions, pre_prompt_mode=args.pre_prompt)
+        if is_2dc:
+            return V2C.eval_loss_detail_2d_cached(model, processor, loss_docs, store_2dc)
         return eval_loss_detail(model, get_example, loss_docs, full_ft=args.full_ft,
                                 micro_batch=args.micro_batch, pad_token_id=pad_token_id)
 
@@ -488,8 +505,9 @@ def main():
             sc_ep, _ = run_score()
             write({"step": s, "epoch": epoch, "val_score": sc_ep})
     save_weights("")
-    score1, preds1 = run_score()
-    write({"step": len(steps), "val_score": score1})
+    score1, preds1 = (None, None) if args.skip_end_score else run_score()
+    if score1 is not None:
+        write({"step": len(steps), "val_score": score1})
     (args.output / "predictions.json").write_text(json.dumps({"start": preds0, "end": preds1}))
     summary = {"val_score_start": score0, "val_score_end": score1, "best_val_loss": best_val, "best_step": best_step,
                "n_train": len(train), "n_target_tokens": n_target_tokens, "n_params": n_params,

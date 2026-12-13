@@ -1,0 +1,100 @@
+{"id": 0, "frame": null, "prediction": "2", "question_type": "object_counting", "score": 0.1}
+{"id": 530, "frame": null, "prediction": "20.3", "question_type": "room_size_estimation", "score": 0.6}
+{"id": 1237, "frame": null, "prediction": "A. left", "question_type": "object_rel_direction_easy", "score": 0.0}
+{"id": 5148, "frame": null, "prediction": "A", "question_type": "route_planning", "score": 1.0}
+{"id": 180, "frame": null, "prediction": "77", "question_type": "object_size_estimation", "score": 0.9}
+{"id": 687, "frame": null, "prediction": "0.6", "question_type": "object_abs_distance", "score": 0.4}
+{"id": 1113, "frame": null, "prediction": "B. right", "question_type": "object_rel_direction_medium", "score": 1.0}
+{"id": 966, "frame": null, "prediction": "B. back-left", "question_type": "object_rel_direction_hard", "score": 1.0}
+{"id": 965, "frame": null, "prediction": "A. back-left", "question_type": "object_rel_direction_hard", "score": 0.0}
+{"id": 5154, "frame": null, "prediction": "C. Turn Right", "question_type": "route_planning", "score": 1.0}
+{"id": 1261, "frame": null, "prediction": "A. right", "question_type": "object_rel_direction_easy", "score": 0.0}
+{"id": 1334, "frame": null, "prediction": "A. chair", "question_type": "object_rel_distance", "score": 1.0}
+{"id": 726, "frame": null, "prediction": "2.3", "question_type": "object_abs_distance", "score": 0.5}
+{"id": 1134, "frame": null, "prediction": "A. right", "question_type": "object_rel_direction_medium", "score": 0.0}
+{"id": 256, "frame": null, "prediction": "120", "question_type": "object_size_estimation", "score": 0.8}
+{"id": 1349, "frame": null, "prediction": "D. sofa", "question_type": "object_rel_distance", "score": 1.0}
+{"id": 578, "frame": null, "prediction": "18.0", "question_type": "room_size_estimation", "score": 0.4}
+{"id": 4960, "frame": null, "prediction": "C. Turn Back, Turn Left", "question_type": "route_planning", "score": 0.0}
+{"id": 82, "frame": null, "prediction": "4", "question_type": "object_counting", "score": 0.0}
+{"id": 610, "frame": null, "prediction": "10.0", "question_type": "room_size_estimation", "score": 0.0}
+{"id": 1029, "frame": null, "prediction": "C. front-left", "question_type": "object_rel_direction_hard", "score": 0.0}
+{"id": 620, "frame": null, "prediction": "23.3", "question_type": "room_size_estimation", "score": 1.0}
+{"id": 1287, "frame": null, "prediction": "A. right", "question_type": "object_rel_direction_easy", "score": 1.0}
+{"id": 1183, "frame": null, "prediction": "A. left", "question_type": "object_rel_direction_medium", "score": 1.0}
+{"id": 394, "frame": null, "prediction": "150", "question_type": "object_size_estimation", "score": 1.0}
+{"id": 873, "frame": null, "prediction": "4.3", "question_type": "object_abs_distance", "score": 0.1}
+{"id": 1470, "frame": null, "prediction": "B. table", "question_type": "object_rel_distance", "score": 0.0}
+{"id": 1071, "frame": null, "prediction": "A. front-left", "question_type": "object_rel_direction_hard", "score": 1.0}
+{"id": 919, "frame": null, "prediction": "2.3", "question_type": "object_abs_distance", "score": 0.2}
+{"id": 1311, "frame": null, "prediction": "B. left", "question_type": "object_rel_direction_easy", "score": 0.0}
+{"id": 666, "frame": null, "prediction": "25.5", "question_type": "room_size_estimation", "score": 0.4}
+{"id": 5077, "frame": null, "prediction": "C. Turn Left", "question_type": "route_planning", "score": 0.0}
+{"id": 1230, "frame": null, "prediction": "C. right", "question_type": "object_rel_direction_medium", "score": 1.0}
+{"id": 1094, "frame": null, "prediction": "C. front-left", "question_type": "object_rel_direction_hard", "score": 0.0}
+{"id": 5018, "frame": null, "prediction": "A", "question_type": "route_planning", "score": 0.0}
+{"id": 4155, "frame": null, "prediction": "A. table, window, door, trash bin", "question_type": "obj_appearance_order", "score": 1.0}
+{"id": 3484, "frame": null, "prediction": "83", "question_type": "object_size_estimation", "score": 0.6}
+{"id": 3839, "frame": null, "prediction": "25.0", "question_type": "room_size_estimation", "score": 0.6}
+{"id": 3844, "frame": null, "prediction": "30.0", "question_type": "room_size_estimation", "score": 0.7}
+{"id": 3203, "frame": null, "prediction": "C. microwave", "question_type": "object_rel_distance", "score": 0.0}
+{"id": 4235, "frame": null, "prediction": "C. microwave, plant, sofa, window", "question_type": "obj_appearance_order", "score": 0.0}
+{"id": 4605, "frame": null, "prediction": "2", "question_type": "object_counting", "score": 1.0}
+{"id": 4608, "frame": null, "prediction": "2", "question_type": "object_counting", "score": 1.0}
+{"id": 5113, "frame": null, "prediction": "A", "question_type": "route_planning", "score": 0.0}
+{"id": 3564, "frame": null, "prediction": "130", "question_type": "object_size_estimation", "score": 1.0}
+{"id": 3697, "frame": null, "prediction": "A. front-left", "question_type": "object_rel_direction_hard", "score": 0.0}
+{"id": 4385, "frame": null, "prediction": "C. right", "question_type": "object_rel_direction_medium", "score": 0.0}
+{"id": 4958, "frame": null, "prediction": "1.0", "question_type": "object_abs_distance", "score": 0.0}
+{"id": 3221, "frame": null, "prediction": "59", "question_type": "object_size_estimation", "score": 0.9}
+{"id": 4394, "frame": null, "prediction": "2", "question_type": "object_counting", "score": 1.0}
+{"id": 5015, "frame": null, "prediction": "A. Turn Back, Turn Right", "question_type": "route_planning", "score": 1.0}
+{"id": 3854, "frame": null, "prediction": "C. pillow, backpack, window, closet", "question_type": "obj_appearance_order", "score": 1.0}
+{"id": 3575, "frame": null, "prediction": "C. back-left", "question_type": "object_rel_direction_hard", "score": 0.0}
+{"id": 4659, "frame": null, "prediction": "1.3", "question_type": "object_abs_distance", "score": 0.4}
+{"id": 3581, "frame": null, "prediction": "C. front-left", "question_type": "object_rel_direction_hard", "score": 1.0}
+{"id": 3711, "frame": null, "prediction": "A. left", "question_type": "object_rel_direction_easy", "score": 1.0}
+{"id": 4311, "frame": null, "prediction": "B. left", "question_type": "object_rel_direction_medium", "score": 0.0}
+{"id": 3629, "frame": null, "prediction": "B. back-left", "question_type": "object_rel_direction_hard", "score": 0.0}
+{"id": 4495, "frame": null, "prediction": "2", "question_type": "object_counting", "score": 1.0}
+{"id": 3385, "frame": null, "prediction": "110", "question_type": "object_size_estimation", "score": 0.0}
+{"id": 4100, "frame": null, "prediction": "A. computer mouse, keyboard, trash bin, door", "question_type": "obj_appearance_order", "score": 0.0}
+{"id": 3741, "frame": null, "prediction": "A. left", "question_type": "object_rel_direction_easy", "score": 1.0}
+{"id": 4842, "frame": null, "prediction": "2.0", "question_type": "object_abs_distance", "score": 0.0}
+{"id": 4334, "frame": null, "prediction": "C. left", "question_type": "object_rel_direction_medium", "score": 1.0}
+{"id": 3717, "frame": null, "prediction": "A. right", "question_type": "object_rel_direction_easy", "score": 1.0}
+{"id": 3018, "frame": null, "prediction": "C. table", "question_type": "object_rel_distance", "score": 0.0}
+{"id": 3976, "frame": null, "prediction": "C. door, backpack, window, clock", "question_type": "obj_appearance_order", "score": 0.0}
+{"id": 4457, "frame": null, "prediction": "2", "question_type": "object_counting", "score": 1.0}
+{"id": 4284, "frame": null, "prediction": "A. left", "question_type": "object_rel_direction_medium", "score": 0.0}
+{"id": 3790, "frame": null, "prediction": "10.0", "question_type": "room_size_estimation", "score": 0.0}
+{"id": 4013, "frame": null, "prediction": "B. lamp, chair, table, trash bin", "question_type": "obj_appearance_order", "score": 0.0}
+{"id": 4984, "frame": null, "prediction": "B. Turn Right", "question_type": "route_planning", "score": 1.0}
+{"id": 3079, "frame": null, "prediction": "A. tv", "question_type": "object_rel_distance", "score": 0.0}
+{"id": 4756, "frame": null, "prediction": "0.7", "question_type": "object_abs_distance", "score": 0.5}
+{"id": 2700, "frame": null, "prediction": "18.0", "question_type": "room_size_estimation", "score": 0.7}
+{"id": 2519, "frame": null, "prediction": "2", "question_type": "object_counting", "score": 1.0}
+{"id": 2756, "frame": null, "prediction": "C. bed, laptop, shoe rack, toilet", "question_type": "obj_appearance_order", "score": 0.0}
+{"id": 2946, "frame": null, "prediction": "D. door, sofa, suitcase, kettle", "question_type": "obj_appearance_order", "score": 1.0}
+{"id": 5052, "frame": null, "prediction": "C", "question_type": "route_planning", "score": 0.0}
+{"id": 1866, "frame": null, "prediction": "B. back-left", "question_type": "object_rel_direction_hard", "score": 0.0}
+{"id": 2450, "frame": null, "prediction": "A. right", "question_type": "object_rel_direction_easy", "score": 1.0}
+{"id": 1541, "frame": null, "prediction": "A. left", "question_type": "object_rel_direction_medium", "score": 0.0}
+{"id": 1681, "frame": null, "prediction": "1.0", "question_type": "object_abs_distance", "score": 0.0}
+{"id": 2713, "frame": null, "prediction": "D. ceiling light, cup, heater, door", "question_type": "obj_appearance_order", "score": 0.0}
+{"id": 1767, "frame": null, "prediction": "0.5", "question_type": "object_abs_distance", "score": 0.0}
+{"id": 2038, "frame": null, "prediction": "B. bed", "question_type": "object_rel_distance", "score": 0.0}
+{"id": 2426, "frame": null, "prediction": "A. left", "question_type": "object_rel_direction_easy", "score": 0.0}
+{"id": 2486, "frame": null, "prediction": "2", "question_type": "object_counting", "score": 1.0}
+{"id": 2221, "frame": null, "prediction": "24", "question_type": "object_size_estimation", "score": 0.6}
+{"id": 2184, "frame": null, "prediction": "A. computer mouse", "question_type": "object_rel_distance", "score": 1.0}
+{"id": 2415, "frame": null, "prediction": "216", "question_type": "object_size_estimation", "score": 1.0}
+{"id": 2199, "frame": null, "prediction": "26", "question_type": "object_size_estimation", "score": 0.8}
+{"id": 2617, "frame": null, "prediction": "2", "question_type": "object_counting", "score": 0.4}
+{"id": 1931, "frame": null, "prediction": "D. chair", "question_type": "object_rel_distance", "score": 1.0}
+{"id": 2476, "frame": null, "prediction": "B. right", "question_type": "object_rel_direction_easy", "score": 1.0}
+{"id": 2847, "frame": null, "prediction": "A. monitor, ceiling light, plant, laptop", "question_type": "obj_appearance_order", "score": 0.0}
+{"id": 1591, "frame": null, "prediction": "C. left", "question_type": "object_rel_direction_medium", "score": 0.0}
+{"id": 2688, "frame": null, "prediction": "20.3", "question_type": "room_size_estimation", "score": 0.2}
+{"id": 5083, "frame": null, "prediction": "C", "question_type": "route_planning", "score": 1.0}
+{"id": 2065, "frame": null, "prediction": "A. microwave", "question_type": "object_rel_distance", "score": 1.0}

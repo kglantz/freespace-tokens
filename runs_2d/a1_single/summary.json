@@ -1,0 +1,30 @@
+{
+ "average_frame": {
+  "obj_appearance_order_accuracy": 0.29404328478964403,
+  "object_abs_distance_MRA:.5:.95:.05": 0.2253709532374101,
+  "object_counting_MRA:.5:.95:.05": 0.08561393805309733,
+  "object_rel_distance_accuracy": 0.3220070422535211,
+  "object_size_estimation_MRA:.5:.95:.05": 0.3627360965372508,
+  "room_size_estimation_MRA:.5:.95:.05": 0.21610243055555556,
+  "route_planning_accuracy": 0.33440721649484534,
+  "object_rel_direction_accuracy": 0.362157812595091,
+  "overall": 0.2753048468145519
+ },
+ "best_frame": {
+  "obj_appearance_order_accuracy": 0.9223300970873787,
+  "object_abs_distance_MRA:.5:.95:.05": 0.7260191846522782,
+  "object_counting_MRA:.5:.95:.05": 0.5628318584070796,
+  "object_rel_distance_accuracy": 0.9845070422535211,
+  "object_size_estimation_MRA:.5:.95:.05": 0.882476390346275,
+  "room_size_estimation_MRA:.5:.95:.05": 0.6322916666666667,
+  "route_planning_accuracy": 0.7164948453608248,
+  "object_rel_direction_accuracy": 0.9299864205309736,
+  "overall": 0.7946171881631248
+ },
+ "mode": "single",
+ "n_questions": 5130,
+ "model": "Qwen/Qwen3-VL-4B-Instruct",
+ "model_revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+ "seconds_this_run": 15211,
+ "peak_gpu_gb": 13.5
+}

@@ -1,0 +1,38 @@
+{
+  "ours_path": "runs_2d_v2/lmms_parity/ours_same_h100/predictions.jsonl",
+  "lmms_path": "runs_2d_v2/lmms_parity/stratified100_samples_vsibench_multiimage.jsonl",
+  "n_compared": 100,
+  "exact_pred_matches": 97,
+  "exact_pred_rate": 0.97,
+  "score_checked": 100,
+  "exact_score_matches": 99,
+  "our_mean_score": 0.478,
+  "lmms_mean_score": 0.46799999999999997,
+  "n_mismatches": 3,
+  "sample_mismatches": [
+    {
+      "id": 620,
+      "question_type": "room_size_estimation",
+      "our_pred": "23.3",
+      "lmms_pred": "23.0",
+      "our_score": 1.0,
+      "lmms_score": 1.0
+    },
+    {
+      "id": 2450,
+      "question_type": "object_rel_direction_easy",
+      "our_pred": "A. right",
+      "lmms_pred": "B. left",
+      "our_score": 1.0,
+      "lmms_score": 0.0
+    },
+    {
+      "id": 3484,
+      "question_type": "object_size_estimation",
+      "our_pred": "83",
+      "lmms_pred": "85",
+      "our_score": 0.6,
+      "lmms_score": 0.6
+    }
+  ]
+}

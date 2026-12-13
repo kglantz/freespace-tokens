@@ -1,0 +1,42 @@
+[extract_2d_features] 29 total scenes, 29 to extract -> outputs/features_2d_k32
+Loading weights:   0%|          | 0/713 [00:00<?, ?it/s]Loading weights:  71%|███████   | 503/713 [00:00<00:00, 4991.08it/s]Loading weights: 100%|██████████| 713/713 [00:00<00:00, 5044.52it/s]
+/workspace/freespace-tokens/venv/lib/python3.12/site-packages/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:129: FutureWarning: Passing `min_pixels` and `max_pixels` to a processor call is deprecated and will be removed in v5.23. Pass in `size={'longest_edge': xxx, 'shortest_edge': xxx} to override the target size.`
+  warnings.warn(
+  [ 1/29] 07e6f56969: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 2.0s)
+  [ 2/29] 07ff1c45bb: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [ 3/29] 1730c7d709: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [ 4/29] 1841a0b525: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [ 5/29] 1b379f1114: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [ 6/29] 39e6ee46df: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [ 7/29] 3e9a598891: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [ 8/29] 3ff873c77e: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [ 9/29] 469f112e38: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [10/29] 51dc4178bd: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [11/29] 696317583f: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [12/29] 69e5939669: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [13/29] 6ef2ac745a: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [14/29] 81a82c3618: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [15/29] 8a87c2ed7d: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [16/29] aaa9c251de: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [17/29] ad039341f9: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.2s)
+  [18/29] b73f5cdc41: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [19/29] b8d441d736: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [20/29] bc400d86e1: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [21/29] c8d099ecd8: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [22/29] d240136ce4: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.2s)
+  [23/29] d82aaa88dc: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [24/29] d9c781301e: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [25/29] de7dc9993f: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [26/29] e3e0617f98: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.2s)
+  [27/29] e4e625a3e4: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [28/29] f6659a3107: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.1s)
+  [29/29] f7da3f0714: feats=(9600, 2560) deep=(3, 9600, 2560) torch.bfloat16 (196.6 MB, 1.2s)
+Extraction finished in 33.2s.
+[verify 1b379f1114 / base/object_abs_distance/9] live=2.130848 cached=2.130848 kv=2.154300 | diff_fwd=0.00e+00 diff_kv=2.35e-02
+Traceback (most recent call last):
+  File "/workspace/freespace-tokens/scripts/extract_2d_features.py", line 129, in <module>
+    main()
+  File "/workspace/freespace-tokens/scripts/extract_2d_features.py", line 124, in main
+    assert diff_kv < 1e-2, f"KV eval mismatch: {diff_kv}"
+           ^^^^^^^^^^^^^^
+AssertionError: KV eval mismatch: 0.023452043533325195
